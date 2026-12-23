@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Support\IdleTokens;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as GoogleUser;
+use Throwable;
+
+/**
+ * "Continue with Google". These are full-page browser redirects, not API
+ * calls, so they live in routes/web.php: the session stores Socialite's
+ * `state` value, which stops someone from slipping their own Google login
+ * into your browser.
+ *
+ * At the end we hand the frontend the same kind of Sanctum token that
+ * email/password login returns.
+ */
+class GoogleController extends Controller
+{
+    public function redirect(): RedirectResponse
+    {
+        // Only the basics: name, email, and whether Google has verified it.
+        return Socialite::driver('google')->scopes(['openid', 'email', 'profile'])->redirect();
+    }
+
+    public function callback(Request $request): RedirectResponse
+    {
+        // The user clicked "Cancel" on Google's screen.
+        if ($request->has('error')) {
+            return $this->toFrontend('/login', ['error' => 'Google sign-in was cancelled.']);
+        }
+
+        try {
+            /** @var GoogleUser $google */
+            $google = Socialite::driver('google')->user();
+        } catch (Throwable $e) {
+            Log::warning('Google sign-in failed', ['exception' => $e->getMessage()]);
+
+            return $this->toFrontend('/login', ['error' => 'Google sign-in failed. Please try again.']);
+        }
+
+        if (! $google->getEmail() || ! ($google->user['email_verified'] ?? false)) {
+            return $this->toFrontend('/login', ['error' => 'Your Google account has no verified email address.']);
+        }
+
+        $user = $this->findOrCreateUser($google);
+
+        // Clear out this user's expired tokens, in case the scheduler isn't running.
+        if (IdleTokens::minutes()) {
+            IdleTokens::expired()->whereMorphedTo('tokenable', $user)->delete();
+        }
+
+        $token = $user->createToken('frontend')->plainTextToken;
+
+        // In the #fragment, so the token never reaches a server log or a
+        // Referer header.
+        return redirect()->away(config('app.frontend_url').'/auth/callback#token='.urlencode($token));
+    }
+
+    private function findOrCreateUser(GoogleUser $google): User
+    {
+        $email = strtolower($google->getEmail());
+
+        // 1. Signed in with Google before.
+        $user = User::where('google_id', $google->getId())->first();
+
+        // 2. Has an email/password account with this address. Google has
+        //    verified they own it, so it's safe to link the two.
+        $user ??= User::where('email', $email)->first();
+
+        // 3. New here.
+        $user ??= new User(['name' => $google->getName() ?: strstr($email, '@', true), 'email' => $email]);
+
+        $user->google_id = $google->getId();
+        $user->email_verified_at ??= now();
+        $user->save();
+
+        return $user;
+    }
+
+    /** Sends the browser back to a frontend page, e.g. /login?error=... */
+    private function toFrontend(string $path, array $query = []): RedirectResponse
+    {
+        $url = config('app.frontend_url').$path;
+
+        return redirect()->away($query ? $url.'?'.http_build_query($query) : $url);
+    }
+}

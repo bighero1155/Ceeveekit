@@ -1,3 +1,4 @@
+import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -9,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAppearance, type Appearance } from '@/hooks/use-appearance';
 import { useAuth } from '@/lib/auth';
-import { ChevronDown, FileText, LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react';
+import { ChevronDown, LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 
@@ -40,7 +41,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <header className="border-b print:hidden">
                 <div className="mx-auto flex h-14 max-w-screen-2xl items-center gap-3 px-4 sm:gap-6">
                     <Link to="/resumes" className="flex items-center gap-2 font-semibold" aria-label="Ceeveekit, my resumes">
-                        <FileText className="text-primary size-5" /> <span className="hidden sm:inline">Ceeveekit</span>
+                        <AppLogo /> <span className="hidden sm:inline">Ceeveekit</span>
                     </Link>
                     <nav className="-mx-1 flex min-w-0 gap-1 overflow-x-auto px-1 text-sm" aria-label="Main">
                         {NAV.map(({ to, label }) => (

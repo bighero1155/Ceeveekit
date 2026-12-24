@@ -1,7 +1,8 @@
+import AppLogo from '@/components/app-logo';
 import SiteFooter from '@/components/site-footer';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
-import { Download, FileText, FileUp, History, Palette, Share2, Sparkles } from 'lucide-react';
+import { Download, FileUp, History, Palette, Share2, Sparkles } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -25,7 +26,7 @@ export default function Welcome() {
         <div className="bg-background text-foreground flex min-h-screen flex-col">
             <header className="mx-auto flex w-full max-w-5xl items-center justify-between p-6">
                 <span className="flex items-center gap-2 font-semibold">
-                    <FileText className="text-primary size-5" /> Ceeveekit
+                    <AppLogo /> Ceeveekit
                 </span>
                 <nav className="flex gap-2">
                     {user ? (

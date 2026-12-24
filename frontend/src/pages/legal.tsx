@@ -1,5 +1,5 @@
+import AppLogo from '@/components/app-logo';
 import SiteFooter from '@/components/site-footer';
-import { FileText } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -32,7 +32,7 @@ function LegalPage({ title, children }: { title: string; children: ReactNode }) 
         <div className="bg-background text-foreground flex min-h-screen flex-col">
             <header className="mx-auto flex w-full max-w-3xl items-center p-6">
                 <Link to="/" className="flex items-center gap-2 font-semibold">
-                    <FileText className="text-primary size-5" /> Ceeveekit
+                    <AppLogo /> Ceeveekit
                 </Link>
             </header>
             <main className="mx-auto w-full max-w-3xl flex-1 px-6 pb-12">

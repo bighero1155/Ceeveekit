@@ -104,7 +104,7 @@ function ResumeEditor({ resume }: { resume: Resume }) {
                 <ArrowLeft className="size-4" /> My resumes
             </Link>
             {/* Toolbar */}
-            <div className="bg-card flex flex-wrap items-end gap-3 rounded-xl border p-3 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/70">
+            <div className="bg-card flex flex-wrap items-end gap-3 rounded-xl border p-3 shadow-sm">
                 <div className="grid min-w-56 flex-1 gap-1.5">
                     <Label htmlFor="title">Resume name</Label>
                     <Input id="title" value={data.title} onChange={(e) => setData('title', e.target.value)} />

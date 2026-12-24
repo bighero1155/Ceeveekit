@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // There are no login pages here: guests get a 401 JSON response.
         $middleware->redirectGuestsTo(fn () => null);
+
+        // Hosted behind proxies (Vercel, then Render's load balancer) that
+        // handle HTTPS: trust their X-Forwarded-* headers, or links come out as http://.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // The API always answers in JSON, even without an Accept header.

@@ -175,6 +175,47 @@ If the app runs behind a load balancer or proxy that handles HTTPS, tell Laravel
 (`$middleware->trustProxies(...)` in `backend/bootstrap/app.php`), or links it builds come out
 as `http://`.
 
+## Deploying on Vercel + Render
+
+The other way to host it: the frontend on Vercel, the API on Render. The browser still talks
+to one domain: Vercel forwards `/api/...` to Render (`frontend/vercel.json`), so no CORS setup
+is needed and the Google sign-in goes through the Vercel address.
+
+**Render (API)**: New > Web Service, pick this repo, Root Directory `backend`, Runtime Docker.
+It builds `backend/Dockerfile`; each start runs the migrations (`backend/docker/start.sh`).
+Health check path: `/up`. Environment variables (Vercel's address is `https://<app>.vercel.app`):
+
+```
+APP_NAME=Ceeveekit
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:...          # php artisan key:generate --show
+APP_URL=https://<app>.vercel.app
+FRONTEND_URL=https://<app>.vercel.app
+LOG_CHANNEL=stderr
+LOG_LEVEL=warning
+DB_CONNECTION=mysql         # or pgsql
+DB_URL=...                  # or DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+SESSION_DRIVER=database
+SESSION_ENCRYPT=true
+SESSION_SECURE_COOKIE=true
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+SANCTUM_EXPIRATION=43200
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REDIRECT_URI=https://<app>.vercel.app/api/auth/google/callback
+```
+
+**Vercel (frontend)**: Root Directory `frontend`. Put the Render address in the `/api/` rewrite
+in `frontend/vercel.json`. Optional variable: `VITE_CONTACT_EMAIL`.
+
+**Google console**: `https://<app>.vercel.app` as an authorized JavaScript origin and the
+`GOOGLE_REDIRECT_URI` above as an authorized redirect URI.
+
+Render's free plan sleeps after 15 minutes without visits, so the first request after that is
+slow, and it has no cron: unused sign-in tokens are cleared at each start and at each sign-in.
+
 ## Where things are
 
 | What | Where |

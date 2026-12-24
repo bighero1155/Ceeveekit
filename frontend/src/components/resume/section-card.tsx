@@ -20,7 +20,7 @@ export default function SectionCard({
     return (
         // Clear outline and shadow so each section stands apart from the page;
         // the section being edited glows blue.
-        <section className="bg-card rounded-xl border border-neutral-200 shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-blue-500/70 focus-within:shadow-[0_0_0_3px_rgb(59_130_246/0.18),0_8px_24px_-8px_rgb(59_130_246/0.35)] hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900/70 dark:focus-within:border-blue-400/70 dark:focus-within:shadow-[0_0_0_3px_rgb(96_165_250/0.2),0_8px_28px_-8px_rgb(96_165_250/0.35)] dark:hover:border-neutral-700">
+        <section className="bg-card focus-within:border-primary/70 hover:border-input rounded-xl border shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:shadow-[0_0_0_3px_rgb(13_16_156/0.14),0_8px_24px_-8px_rgb(13_16_156/0.3)] dark:border-neutral-800 dark:bg-neutral-900/70 dark:focus-within:border-blue-400/70 dark:focus-within:shadow-[0_0_0_3px_rgb(96_165_250/0.2),0_8px_28px_-8px_rgb(96_165_250/0.35)] dark:hover:border-neutral-700">
             <button
                 type="button"
                 onClick={() => setOpen(!open)}

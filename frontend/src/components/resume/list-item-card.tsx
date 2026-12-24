@@ -13,7 +13,7 @@ interface Props {
 
 export default function ListItemCard({ label, index, count, onMove, onRemove, children }: Props) {
     return (
-        <div className="bg-background rounded-lg border p-3 transition-colors focus-within:border-blue-500/50 dark:focus-within:border-blue-400/50">
+        <div className="bg-background focus-within:border-primary/50 rounded-lg border p-3 transition-colors dark:focus-within:border-blue-400/50">
             <div className="mb-3 flex items-center justify-between gap-2">
                 <p className="text-muted-foreground truncate text-sm font-medium">{label}</p>
                 <div className="flex shrink-0 gap-1">

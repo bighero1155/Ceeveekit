@@ -104,7 +104,7 @@ function ResumeEditor({ resume }: { resume: Resume }) {
                 <ArrowLeft className="size-4" /> My resumes
             </Link>
             {/* Toolbar */}
-            <div className="bg-card flex flex-wrap items-end gap-3 rounded-xl border border-neutral-200 p-3 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/70">
+            <div className="bg-card flex flex-wrap items-end gap-3 rounded-xl border p-3 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/70">
                 <div className="grid min-w-56 flex-1 gap-1.5">
                     <Label htmlFor="title">Resume name</Label>
                     <Input id="title" value={data.title} onChange={(e) => setData('title', e.target.value)} />
@@ -203,10 +203,10 @@ function ResumeEditor({ resume }: { resume: Resume }) {
             {draft && (
                 <div
                     role="status"
-                    className="bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-300 p-3 text-sm dark:border-blue-800"
+                    className="bg-card border-primary/40 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-sm dark:border-blue-800"
                 >
                     <div className="flex items-start gap-3">
-                        <RotateCcw className="mt-0.5 size-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                        <RotateCcw className="text-primary mt-0.5 size-4 shrink-0 dark:text-blue-400" />
                         <p>
                             <span className="font-medium">You have unsaved changes from {formatWhen(draft.savedAt)}.</span>{' '}
                             <span className="text-muted-foreground">

@@ -49,7 +49,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 to={to}
                                 end={to === '/resumes'}
                                 className={({ isActive }) =>
-                                    `shrink-0 rounded-md px-2.5 py-1.5 whitespace-nowrap sm:px-3 ${isActive ? 'bg-muted font-medium' : 'text-muted-foreground hover:text-foreground'}`
+                                    `shrink-0 rounded-md px-2.5 py-1.5 whitespace-nowrap sm:px-3 ${isActive ? 'bg-accent text-accent-foreground dark:bg-muted dark:text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`
                                 }
                             >
                                 {label}

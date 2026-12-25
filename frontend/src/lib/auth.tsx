@@ -38,6 +38,22 @@ export const returnTo = {
     },
 };
 
+const STARTED_KEY = 'signin_started';
+const STARTED_MAX_MS = 60 * 60 * 1000;
+
+/**
+ * Remembers that a sign-in began in this browser. Without it, a link someone
+ * sends (/auth/callback#token=…) could quietly sign you in to their account.
+ */
+export const signInStarted = {
+    mark: () => localStorage.setItem(STARTED_KEY, String(Date.now())),
+    take: () => {
+        const at = Number(localStorage.getItem(STARTED_KEY));
+        localStorage.removeItem(STARTED_KEY);
+        return at > 0 && Date.now() - at < STARTED_MAX_MS;
+    },
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(() => tokenStore.get() !== null);

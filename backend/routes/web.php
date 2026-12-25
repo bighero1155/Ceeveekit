@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 // "Continue with Google": browser redirects, not JSON, so they need the
 // session (web middleware). Under /api/ so the Vite proxy forwards them,
 // and the callback URL matches the one registered with Google.
-Route::middleware('throttle:20,1')->prefix('api/auth/google')->group(function () {
+Route::middleware('throttle:sign-in')->prefix('api/auth/google')->group(function () {
     Route::get('redirect', [GoogleController::class, 'redirect'])->name('google.redirect');
     Route::get('callback', [GoogleController::class, 'callback'])->name('google.callback');
 });

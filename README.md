@@ -236,6 +236,11 @@ in `frontend/vercel.json`. Optional variables: `VITE_CONTACT_EMAIL`,
 Render's free plan sleeps after 15 minutes without visits, so the first request after that is
 slow, and it has no cron: unused sign-in tokens are cleared at each start and at each sign-in.
 
+The security headers (which scripts, images and frames the pages may load) are in
+`frontend/vercel.json`. Loading something from a new site means adding it to
+`Content-Security-Policy` there; the browser console names whatever gets blocked. When Laravel serves
+the frontend instead, set the same headers in the web server.
+
 ## Where things are
 
 | What | Where |

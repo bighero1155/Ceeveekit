@@ -1,5 +1,5 @@
 import { tokenStore } from '@/lib/api';
-import { returnTo, useAuth } from '@/lib/auth';
+import { returnTo, signInStarted, useAuth } from '@/lib/auth';
 import { LoaderCircle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -21,7 +21,9 @@ export default function AuthCallback() {
         // Take the token out of the address bar (and history) straight away.
         window.history.replaceState(null, '', window.location.pathname);
 
-        if (!token) {
+        // Always taken, so a mark can't be left behind for a later link.
+        const startedHere = signInStarted.take();
+        if (!token || !startedHere) {
             navigate('/login?error=' + encodeURIComponent('Google sign-in did not complete. Please try again.'), { replace: true });
             return;
         }

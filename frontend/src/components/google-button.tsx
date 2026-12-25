@@ -1,5 +1,6 @@
 import Turnstile, { TURNSTILE_SITE_KEY } from '@/components/turnstile';
 import { Button } from '@/components/ui/button';
+import { signInStarted } from '@/lib/auth';
 import { useState } from 'react';
 
 /**
@@ -12,7 +13,7 @@ export default function GoogleButton({ label = 'Continue with Google' }: { label
     const [ready, setReady] = useState(!TURNSTILE_SITE_KEY);
 
     return (
-        <form action="/api/auth/google/redirect" method="get" className="grid gap-4">
+        <form action="/api/auth/google/redirect" method="get" onSubmit={signInStarted.mark} className="grid gap-4">
             {TURNSTILE_SITE_KEY && <Turnstile siteKey={TURNSTILE_SITE_KEY} onReady={setReady} />}
             <Button type="submit" variant="outline" size="lg" disabled={!ready} className="w-full">
                 <GoogleLogo /> {label}

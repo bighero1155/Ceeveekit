@@ -1,6 +1,7 @@
 import ResumeDocument from '@/components/resume/resume-document';
 import ScaledPreview from '@/components/resume/scaled-preview';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { type ResumeForm } from '@/hooks/use-resume-form';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { resumeTypes, type ResumeType } from '@/lib/resume-types';
@@ -12,8 +13,17 @@ import { useNavigate } from 'react-router-dom';
 /**
  * "New resume": pick a type and get its layout with example text to type
  * over, or start blank. Each card shows a live thumbnail of what you'll get.
+ * Creates the resume and opens it, unless `onPick` takes over (guests).
  */
-export default function NewResumeDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export default function NewResumeDialog({
+    open,
+    onOpenChange,
+    onPick,
+}: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onPick?: (parts: Partial<ResumeForm>) => void;
+}) {
     const { user } = useAuth();
     const navigate = useNavigate();
     const [creating, setCreating] = useState<string | null>(null);
@@ -23,7 +33,8 @@ export default function NewResumeDialog({ open, onOpenChange }: { open: boolean;
     // Example content for the thumbnails, built once.
     const previews = useMemo(() => Object.fromEntries(resumeTypes.map((t) => [t.template, t.starter(me)])), [me]);
 
-    const create = async (key: string, body: object) => {
+    const create = async (key: string, body: Partial<ResumeForm>) => {
+        if (onPick) return onPick(body);
         setCreating(key);
         setError(null);
         try {

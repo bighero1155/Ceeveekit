@@ -75,6 +75,13 @@ export function Privacy() {
                 in with Google, to protect that step. There are no advertising or tracking cookies and no analytics.
             </p>
 
+            <h2>Resumes made without signing in</h2>
+            <p>
+                You can write a resume before signing in. It is kept only in your browser’s local storage, not on our servers, until you sign in and
+                save it. It is removed from the browser when you save it, choose “Start over” or log out, and is no longer offered after 30 days. On a
+                shared computer, choose “Start over” when you are done.
+            </p>
+
             <h2>Protection against bots</h2>
             <p>
                 The sign-in page uses Cloudflare Turnstile to tell people from bots. To do that, Cloudflare receives technical details such as your IP

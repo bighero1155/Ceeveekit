@@ -7,8 +7,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { normalize } from '@/hooks/use-resume';
 import AppLayout from '@/layouts/app-layout';
 import { api, ApiError } from '@/lib/api';
-import { parseResumeText } from '@/lib/import/parse-resume';
-import { ImportError, readResumeFile } from '@/lib/import/read-file';
+import { clearGuestResume, readGuestResume } from '@/lib/guest-resume';
+import { IMPORT_ACCEPT, importErrorMessage, importResume } from '@/lib/import/import-resume';
 import { type Resume, type ResumeSummary } from '@/types/resume';
 import { Copy, Eye, FileText, FileUp, LoaderCircle, MoreVertical, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
@@ -28,6 +28,8 @@ export default function ResumesIndex() {
     const [actionError, setActionError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
     const [importing, setImporting] = useState(false);
+    // Made on this device before signing in, and not saved to an account yet.
+    const [guestResume, setGuestResume] = useState(readGuestResume);
     const fileInput = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -90,18 +92,11 @@ export default function ResumesIndex() {
         setActionError(null);
         setImporting(true);
         try {
-            const content = parseResumeText(await readResumeFile(file));
-            const name = content.personal.full_name.trim() || file.name.replace(/\.[^.]+$/, '');
-            const resume = await api.post<Resume>('/resumes', {
-                title: `${name} (imported)`.slice(0, 255),
-                template: 'classic',
-                accent_color: '#2563eb',
-                content,
-            });
+            const resume = await api.post<Resume>('/resumes', await importResume(file));
             navigate(`/resumes/${resume.id}/edit`, { state: { imported: file.name } });
         } catch (err) {
             console.error(err);
-            setActionError(err instanceof ImportError ? err.message : 'Could not import that file. Please try another one.');
+            setActionError(importErrorMessage(err));
         } finally {
             setImporting(false);
         }
@@ -117,13 +112,7 @@ export default function ResumesIndex() {
                         <p className="text-muted-foreground text-sm">Create, edit and download your resumes as PDF or Word.</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <input
-                            ref={fileInput}
-                            type="file"
-                            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                            className="hidden"
-                            onChange={importFile}
-                        />
+                        <input ref={fileInput} type="file" accept={IMPORT_ACCEPT} className="hidden" onChange={importFile} />
                         <Button
                             variant="outline"
                             onClick={() => fileInput.current?.click()}
@@ -137,6 +126,30 @@ export default function ResumesIndex() {
                         </Button>
                     </div>
                 </div>
+
+                {guestResume && (
+                    <div className="bg-card border-primary/40 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-sm">
+                        <p>
+                            <span className="font-medium">&quot;{guestResume.title}&quot; was made on this device without signing in.</span>{' '}
+                            <span className="text-muted-foreground">Open it to save it to your account.</span>
+                        </p>
+                        <div className="flex shrink-0 gap-2">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                    clearGuestResume();
+                                    setGuestResume(null);
+                                }}
+                            >
+                                Discard
+                            </Button>
+                            <Button size="sm" asChild>
+                                <Link to="/try">Open</Link>
+                            </Button>
+                        </div>
+                    </div>
+                )}
 
                 {error && <p className="border-destructive/50 text-destructive rounded-md border p-3 text-sm">{error}</p>}
                 {actionError && (

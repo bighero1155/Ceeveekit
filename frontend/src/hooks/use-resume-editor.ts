@@ -1,16 +1,12 @@
+import { useResumeForm, type ResumeForm } from '@/hooks/use-resume-form';
 import { api, ApiError, type ValidationErrors } from '@/lib/api';
 import { normalizeContent } from '@/lib/content';
 import { clearDraft, readDraft, writeDraft } from '@/lib/drafts';
 import { type Resume } from '@/types/resume';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export type ResumeForm = Pick<Resume, 'title' | 'template' | 'accent_color' | 'paper_size' | 'content'>;
-
 const AUTOSAVE_DELAY_MS = 1500;
 const RETRY_DELAY_MS = 10_000;
-/** Changes closer together than this undo as one step (e.g. typing a word). */
-const UNDO_GROUP_MS = 1000;
-const UNDO_LIMIT = 100;
 
 const pick = (r: Resume): ResumeForm => ({
     title: r.title,
@@ -37,7 +33,8 @@ function leftoverDraft(resume: Resume): { data: ResumeForm; savedAt: number } | 
  * the user stops typing, and keeps Laravel's validation errors.
  */
 export function useResumeEditor(resume: Resume) {
-    const [data, setDataState] = useState<ResumeForm>(() => pick(resume));
+    const form = useResumeForm(() => pick(resume));
+    const { data, dataRef, replaceData } = form;
     const [savedJson, setSavedJson] = useState(() => JSON.stringify(pick(resume)));
     const [errors, setErrors] = useState<ValidationErrors>({});
     const [saving, setSaving] = useState(false);
@@ -47,8 +44,6 @@ export function useResumeEditor(resume: Resume) {
 
     const isDirty = JSON.stringify(data) !== savedJson;
 
-    const dataRef = useRef(data);
-    dataRef.current = data;
     const inFlight = useRef<Promise<boolean> | null>(null);
 
     /** Saves the current data. Resolves true when it was stored. */
@@ -81,7 +76,7 @@ export function useResumeEditor(resume: Resume) {
 
         inFlight.current = run;
         return run;
-    }, [resume.id]);
+    }, [resume.id, dataRef]);
 
     // Autosave a moment after the last change.
     useEffect(() => {
@@ -123,53 +118,6 @@ export function useResumeEditor(resume: Resume) {
         return () => window.removeEventListener('beforeunload', handler);
     }, [isDirty]);
 
-    // Undo / redo. Each entry is a whole form state; quick successive edits
-    // are grouped so one undo doesn't remove a single letter.
-    const [past, setPast] = useState<ResumeForm[]>([]);
-    const [future, setFuture] = useState<ResumeForm[]>([]);
-    const lastEdit = useRef(0);
-
-    const apply = (next: ResumeForm) => {
-        dataRef.current = next;
-        setDataState(next);
-    };
-
-    /** Replaces the whole form (e.g. restoring a version) as one undoable step. */
-    const replaceData = (next: ResumeForm) => {
-        setPast((p) => [...p.slice(-(UNDO_LIMIT - 1)), dataRef.current]);
-        setFuture([]);
-        lastEdit.current = 0;
-        apply(next);
-    };
-
-    const setData = <K extends keyof ResumeForm>(key: K, value: ResumeForm[K]) => {
-        const current = dataRef.current;
-        if (current[key] === value) return;
-        const now = Date.now();
-        if (now - lastEdit.current > UNDO_GROUP_MS) setPast((p) => [...p.slice(-(UNDO_LIMIT - 1)), current]);
-        lastEdit.current = now;
-        setFuture([]);
-        apply({ ...current, [key]: value });
-    };
-
-    const undo = () => {
-        const previous = past[past.length - 1];
-        if (!previous) return;
-        setPast(past.slice(0, -1));
-        setFuture((f) => [dataRef.current, ...f]);
-        lastEdit.current = 0;
-        apply(previous);
-    };
-
-    const redo = () => {
-        const next = future[0];
-        if (!next) return;
-        setFuture(future.slice(1));
-        setPast((p) => [...p, dataRef.current]);
-        lastEdit.current = 0;
-        apply(next);
-    };
-
     const restoreDraft = () => {
         if (!draft) return;
         replaceData(draft.data);
@@ -196,17 +144,11 @@ export function useResumeEditor(resume: Resume) {
         draft: draft && { savedAt: draft.savedAt },
         restoreDraft,
         discardDraft,
-        data,
-        setData,
-        replaceData,
+        form,
         errors,
         saving,
         isDirty,
         status,
         save,
-        undo,
-        redo,
-        canUndo: past.length > 0,
-        canRedo: future.length > 0,
     };
 }

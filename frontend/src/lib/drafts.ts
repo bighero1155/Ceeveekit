@@ -10,17 +10,23 @@ const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 export type Draft<T> = { data: T; savedAt: number };
 
-const key = (resumeId: number) => `${PREFIX}${resumeId}`;
+/** A resume's id, or the one made before signing in (see lib/guest-resume.ts). */
+type DraftKey = number | 'guest';
 
-export function writeDraft<T>(resumeId: number, data: T) {
+const key = (resumeId: DraftKey) => `${PREFIX}${resumeId}`;
+
+/** False when the browser wouldn't store it. */
+export function writeDraft<T>(resumeId: DraftKey, data: T): boolean {
     try {
         localStorage.setItem(key(resumeId), JSON.stringify({ data, savedAt: Date.now() } satisfies Draft<T>));
+        return true;
     } catch {
         // Storage full or blocked (private mode): autosave still works.
+        return false;
     }
 }
 
-export function readDraft<T>(resumeId: number): Draft<T> | null {
+export function readDraft<T>(resumeId: DraftKey): Draft<T> | null {
     try {
         const raw = localStorage.getItem(key(resumeId));
         if (!raw) return null;
@@ -36,7 +42,7 @@ export function readDraft<T>(resumeId: number): Draft<T> | null {
     }
 }
 
-export function clearDraft(resumeId: number) {
+export function clearDraft(resumeId: DraftKey) {
     try {
         localStorage.removeItem(key(resumeId));
     } catch {

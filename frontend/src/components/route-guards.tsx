@@ -2,7 +2,7 @@ import { useAuth } from '@/lib/auth';
 import { LoaderCircle } from 'lucide-react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
-function FullPageSpinner() {
+export function FullPageSpinner() {
     return (
         <div className="flex min-h-screen items-center justify-center">
             <LoaderCircle className="text-muted-foreground size-6 animate-spin" />

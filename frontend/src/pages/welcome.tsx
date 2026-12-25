@@ -45,10 +45,11 @@ export default function Welcome() {
                 <div className="space-y-4">
                     <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Build a polished resume in minutes</h1>
                     <p className="text-muted-foreground mx-auto max-w-xl text-lg">
-                        Fill in your details, pick a template and download a clean PDF or Word file. Your resumes are saved to your account.
+                        Fill in your details, pick a template and download a clean PDF or Word file. No account needed to start; sign in when you want
+                        to save it.
                     </p>
                     <Button size="lg" asChild>
-                        <Link to={user ? '/resumes' : '/login'}>Get started — it's free</Link>
+                        <Link to={user ? '/resumes' : '/try'}>Create a resume — it's free</Link>
                     </Button>
                 </div>
 
@@ -63,8 +64,8 @@ export default function Welcome() {
                 </div>
 
                 <p className="text-muted-foreground max-w-xl text-sm">
-                    You sign in with Google. Ceeveekit only receives your name and email address, to create your account and fill them into your
-                    resume. Read the{' '}
+                    Saving and downloading need a Google sign-in. Ceeveekit only receives your name and email address, to create your account and fill
+                    them into your resume. Read the{' '}
                     <Link to="/privacy" className="text-foreground underline underline-offset-4">
                         privacy policy
                     </Link>{' '}

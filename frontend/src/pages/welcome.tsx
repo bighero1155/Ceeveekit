@@ -2,8 +2,7 @@ import AppLogo from '@/components/app-logo';
 import SiteFooter from '@/components/site-footer';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
-import { FREE_DOWNLOADS } from '@/lib/guest-limits';
-import { Download, FileUp, History, Palette, Share2, Sparkles } from 'lucide-react';
+import { Download, FileUp, History, Info, Palette, Share2, Sparkles } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -63,15 +62,22 @@ export default function Welcome() {
                     ))}
                 </div>
 
-                <p className="text-muted-foreground max-w-xl text-sm">
-                    Without signing in you can make one resume and download it {FREE_DOWNLOADS} times. Sign in with Google to save it, make more and
-                    download without a limit. Ceeveekit only receives your name and email address, to create your account and fill them into your
-                    resume. Read the{' '}
-                    <Link to="/privacy" className="text-foreground underline underline-offset-4">
-                        privacy policy
-                    </Link>{' '}
-                    for details.
-                </p>
+                <aside aria-labelledby="about-ceeveekit" className="bg-muted/50 flex w-full max-w-2xl gap-3 rounded-xl border p-5 text-left text-sm">
+                    <Info aria-hidden="true" className="text-primary mt-0.5 size-5 shrink-0" />
+                    <div className="space-y-1">
+                        <h2 id="about-ceeveekit" className="font-semibold">
+                            About Ceeveekit
+                        </h2>
+                        <p className="text-muted-foreground">
+                            Ceeveekit is a free online resume builder. Try it right away without an account, or sign in with Google to keep your
+                            resumes saved and come back to them anytime. See how we handle your data in our{' '}
+                            <Link to="/privacy" className="text-foreground underline underline-offset-4">
+                                privacy policy
+                            </Link>
+                            .
+                        </p>
+                    </div>
+                </aside>
             </main>
 
             <SiteFooter />

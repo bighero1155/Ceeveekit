@@ -2,6 +2,7 @@ import AppLogo from '@/components/app-logo';
 import SiteFooter from '@/components/site-footer';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
+import { FREE_DOWNLOADS } from '@/lib/guest-limits';
 import { Download, FileUp, History, Palette, Share2, Sparkles } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -45,11 +46,10 @@ export default function Welcome() {
                 <div className="space-y-4">
                     <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Build a polished resume in minutes</h1>
                     <p className="text-muted-foreground mx-auto max-w-xl text-lg">
-                        Fill in your details, pick a template and download a clean PDF or Word file. No account needed to start; sign in when you want
-                        to save it.
+                        Fill in your details, pick a template and download a clean PDF or Word file. Your first one needs no account.
                     </p>
                     <Button size="lg" asChild>
-                        <Link to={user ? '/resumes' : '/try'}>Create a resume — it's free</Link>
+                        <Link to={user ? '/resumes' : '/try'}>Get started — it's free</Link>
                     </Button>
                 </div>
 
@@ -64,8 +64,9 @@ export default function Welcome() {
                 </div>
 
                 <p className="text-muted-foreground max-w-xl text-sm">
-                    Saving and downloading need a Google sign-in. Ceeveekit only receives your name and email address, to create your account and fill
-                    them into your resume. Read the{' '}
+                    Without signing in you can make one resume and download it {FREE_DOWNLOADS} times. Sign in with Google to save it, make more and
+                    download without a limit. Ceeveekit only receives your name and email address, to create your account and fill them into your
+                    resume. Read the{' '}
                     <Link to="/privacy" className="text-foreground underline underline-offset-4">
                         privacy policy
                     </Link>{' '}

@@ -22,6 +22,9 @@ export default function ResumeViewer({
     start,
     actions,
     fixLink,
+    notice,
+    allowUse,
+    onUsed,
 }: {
     resume: ResumeDocumentData;
     /** API path for the photo bytes when not signed in (shared links). */
@@ -34,6 +37,12 @@ export default function ResumeViewer({
     actions?: ReactNode;
     /** Shown in the checks dialog to go back and fix things. */
     fixLink?: ReactNode;
+    /** A line under the bar. */
+    notice?: string;
+    /** Asked before each download or print; false stops it (guest limit). */
+    allowUse?: () => boolean;
+    /** Called after each download, and as each print starts. */
+    onUsed?: () => void;
 }) {
     const paper = useRef<HTMLDivElement>(null);
     const [busy, setBusy] = useState<Format | null>(null);
@@ -47,6 +56,7 @@ export default function ResumeViewer({
         try {
             if (format === 'pdf') await downloadResumePdf(resume, photoPath);
             else await downloadResumeDocx(resume);
+            onUsed?.();
         } catch (err) {
             console.error(err);
             setError(`Could not create the ${format === 'pdf' ? 'PDF' : 'Word file'}. Please try again.`);
@@ -55,7 +65,14 @@ export default function ResumeViewer({
         }
     };
 
+    const print = () => {
+        if (allowUse && !allowUse()) return;
+        onUsed?.();
+        window.print();
+    };
+
     const request = (format: Format) => {
+        if (allowUse && !allowUse()) return;
         if (!check) return void download(format);
         // The sheet is drawn at real size, so its height tells the page count.
         const height = paper.current?.offsetHeight ?? 0;
@@ -82,7 +99,7 @@ export default function ResumeViewer({
                         </p>
                     )}
                     {actions}
-                    <Button variant="outline" onClick={() => window.print()}>
+                    <Button variant="outline" onClick={print}>
                         <Printer /> Print
                     </Button>
                     <Button variant="outline" onClick={() => request('docx')} disabled={busy !== null}>
@@ -94,6 +111,8 @@ export default function ResumeViewer({
                     </Button>
                 </div>
             </div>
+
+            {notice && <p className="text-muted-foreground px-6 pt-4 text-center text-sm print:hidden">{notice}</p>}
 
             <div className="flex justify-center overflow-x-auto p-6 print:block print:p-0">
                 <div ref={paper}>

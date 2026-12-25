@@ -5,8 +5,9 @@ import { emptyContent } from '@/types/resume';
 
 /**
  * The resume someone makes before signing in (/try). There is one, it lives
- * only in this browser, and it is sent to the server when they sign in and
- * save it. Dropped after 30 days, and on logging out (see lib/drafts.ts).
+ * only in this browser tab (so a refresh and the trip to Google's sign-in page
+ * keep it, but closing the tab doesn't), and it is sent to the server when
+ * they sign in and save it.
  */
 const KEY = 'guest';
 

@@ -1,26 +1,29 @@
-import { useConfirm } from '@/components/confirm-dialog';
 import ImportedNotice from '@/components/resume/editor/imported-notice';
 import ResumeEditorForm from '@/components/resume/editor/resume-editor-form';
 import NewResumeDialog from '@/components/resume/new-resume-dialog';
 import { FullPageSpinner } from '@/components/route-guards';
+import SignInPrompt, { signInToSave } from '@/components/sign-in-prompt';
 import { Button } from '@/components/ui/button';
+import { useLeaveWarning } from '@/hooks/use-leave-warning';
 import { useResumeForm, type ResumeForm } from '@/hooks/use-resume-form';
 import AppLayout from '@/layouts/app-layout';
 import { api, formErrors, type ValidationErrors } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { clearGuestResume, GUEST_SAVE_PATH, newGuestResume, readGuestResume, writeGuestResume } from '@/lib/guest-resume';
+import { guestLimits } from '@/lib/guest-limits';
+import { clearGuestResume, newGuestResume, readGuestResume, writeGuestResume } from '@/lib/guest-resume';
 import { IMPORT_ACCEPT, importErrorMessage, importResume } from '@/lib/import/import-resume';
 import { type Resume } from '@/types/resume';
-import { FileUp, LoaderCircle, Plus, RotateCcw, Save } from 'lucide-react';
+import { Eye, FileUp, LoaderCircle, Plus, Save } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
 type Started = { resume: ResumeForm; imported?: string };
 
 /**
- * Making a resume without an account. It stays in this browser until the
- * person signs in; then it is saved to their account and opens in the normal
- * editor, where they can download it.
+ * Making a resume without an account: one per browser, with a few free
+ * downloads (lib/guest-limits.ts). It is gone when the tab is closed, unless
+ * the person signs in; then it is saved to their account and opens in the
+ * normal editor.
  */
 export default function TryPage() {
     const { user, loading } = useAuth();
@@ -38,13 +41,41 @@ export default function TryPage() {
 
     return (
         <AppLayout>
-            {started ? <GuestEditor started={started} onStartOver={() => setStarted(null)} /> : <GuestStart onStart={setStarted} />}
+            {started ? (
+                <GuestEditor started={started} />
+            ) : guestLimits.canCreate() ? (
+                <GuestStart
+                    onStart={(next) => {
+                        guestLimits.countResume();
+                        setStarted(next);
+                    }}
+                />
+            ) : (
+                <FreeResumeUsed />
+            )}
         </AppLayout>
     );
 }
 
+function FreeResumeUsed() {
+    return (
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 p-6 text-center">
+            <div className="space-y-2">
+                <h1 className="text-2xl font-semibold tracking-tight">Sign in to create another resume</h1>
+                <p className="text-muted-foreground max-w-md text-sm">
+                    You already made your free resume on this device. Sign in with Google, also free, to make as many as you need, keep them saved and
+                    download them without a limit.
+                </p>
+            </div>
+            <Button size="lg" asChild>
+                <Link to="/login">Sign in</Link>
+            </Button>
+        </div>
+    );
+}
+
 function GuestStart({ onStart }: { onStart: (started: Started) => void }) {
-    const [picking, setPicking] = useState(false);
+    const [picking, setPicking] = useState(true);
     const [importing, setImporting] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const fileInput = useRef<HTMLInputElement>(null);
@@ -70,7 +101,7 @@ function GuestStart({ onStart }: { onStart: (started: Started) => void }) {
             <div className="space-y-2">
                 <h1 className="text-2xl font-semibold tracking-tight">Create your resume</h1>
                 <p className="text-muted-foreground max-w-md text-sm">
-                    No account needed to start. Sign in with Google when you want to save or download it.
+                    No account needed for your first one. Sign in with Google when you want to keep it.
                 </p>
             </div>
             <div className="flex flex-wrap justify-center gap-2">
@@ -91,27 +122,26 @@ function GuestStart({ onStart }: { onStart: (started: Started) => void }) {
     );
 }
 
-function GuestEditor({ started, onStartOver }: { started: Started; onStartOver: () => void }) {
+function GuestEditor({ started }: { started: Started }) {
     const { user } = useAuth();
     const navigate = useNavigate();
-    const { confirm } = useConfirm();
     const [params, setParams] = useSearchParams();
     const form = useResumeForm(started.resume);
     const { data } = form;
     const [errors, setErrors] = useState<ValidationErrors>({});
     const [saving, setSaving] = useState(false);
+    const [prompt, setPrompt] = useState(false);
     // Whether the browser accepted the latest copy.
     const [kept, setKept] = useState(true);
 
     useEffect(() => setKept(writeGuestResume(data)), [data]);
+    useLeaveWarning(!saving);
 
     const save = async () => {
         if (!user) {
             // Signing in leaves the site, so the resume must be stored first.
             if (!kept) return;
-            navigate('/login', {
-                state: { from: GUEST_SAVE_PATH, notice: 'Sign in to save and download your resume. Your work is kept on this device meanwhile.' },
-            });
+            navigate('/login', { state: signInToSave });
             return;
         }
         setSaving(true);
@@ -137,21 +167,8 @@ function GuestEditor({ started, onStartOver }: { started: Started; onStartOver: 
         void save();
     });
 
-    const startOver = async () => {
-        const ok = await confirm({
-            title: 'Start over?',
-            description: 'This resume will be removed from this device. This cannot be undone.',
-            confirmLabel: 'Start over',
-            tone: 'destructive',
-            icon: RotateCcw,
-        });
-        if (!ok) return;
-        clearGuestResume();
-        onStartOver();
-    };
-
     const hasErrors = Object.keys(errors).length > 0;
-    const status = saving ? 'Saving…' : kept ? 'Kept on this device only' : 'Not saved';
+    const status = saving ? 'Saving…' : kept ? 'Not saved to an account' : 'Not kept';
 
     return (
         <ResumeEditorForm
@@ -162,15 +179,26 @@ function GuestEditor({ started, onStartOver }: { started: Started; onStartOver: 
             back={{ to: user ? '/resumes' : '/', label: user ? 'My resumes' : 'Home' }}
             actions={
                 <>
-                    <Button type="button" variant="ghost" onClick={startOver} disabled={saving}>
-                        <RotateCcw /> Start over
+                    {!user && (
+                        <Button type="button" variant="ghost" onClick={() => setPrompt(true)}>
+                            <Plus /> New resume
+                        </Button>
+                    )}
+                    <Button type="button" variant="outline" disabled={saving || !kept} onClick={() => navigate('/try/preview')}>
+                        <Eye /> Preview & download
                     </Button>
                     <Button type="submit" disabled={saving || (!user && !kept)}>
-                        {saving ? <LoaderCircle className="animate-spin" /> : <Save />} {user ? 'Save to my account' : 'Sign in to save & download'}
+                        {saving ? <LoaderCircle className="animate-spin" /> : <Save />} {user ? 'Save to my account' : 'Sign in to save'}
                     </Button>
                 </>
             }
         >
+            <SignInPrompt reason={prompt ? 'second-resume' : null} onClose={() => setPrompt(false)} />
+            {!user && kept && (
+                <p className="text-muted-foreground bg-card rounded-xl border p-3 text-sm">
+                    This resume is lost when you close this tab or leave the site. Sign in to keep it.
+                </p>
+            )}
             {!kept && (
                 <p role="alert" className="border-destructive/50 text-destructive rounded-xl border p-3 text-sm">
                     This browser isn&apos;t letting Ceeveekit keep your resume, so it would be lost when you sign in. Allow site data (or leave
@@ -183,7 +211,7 @@ function GuestEditor({ started, onStartOver }: { started: Started; onStartOver: 
             )}
             {hasErrors && (
                 <div role="alert" className="border-destructive/50 text-destructive rounded-xl border p-3 text-sm">
-                    <p className="font-medium">Your resume could not be saved yet. It is still on this device.</p>
+                    <p className="font-medium">Your resume could not be saved yet. It is still open in this tab.</p>
                     <ul className="mt-1 list-disc pl-5">
                         {[...new Set(Object.values(errors))].map((message) => (
                             <li key={message}>{message}</li>

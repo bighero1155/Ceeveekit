@@ -77,9 +77,8 @@ export function Privacy() {
 
             <h2>Resumes made without signing in</h2>
             <p>
-                You can write a resume before signing in. It is kept only in your browser’s local storage, not on our servers, until you sign in and
-                save it. It is removed from the browser when you save it, choose “Start over” or log out, and is no longer offered after 30 days. On a
-                shared computer, choose “Start over” when you are done.
+                You can write one resume before signing in. It is kept only in your browser, not on our servers, and is gone when you close the tab,
+                unless you sign in and save it. Your browser also remembers how many resumes and downloads you have used without signing in.
             </p>
 
             <h2>Protection against bots</h2>

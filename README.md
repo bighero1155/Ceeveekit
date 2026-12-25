@@ -31,9 +31,11 @@ Build resumes with a live preview, pick a template, and download them as PDF or 
   LinkedIn Learning, Microsoft Learn, Cisco, HubSpot), free practice (freeCodeCamp, YouTube) and
   seminars (web search, Eventbrite, Meetup). Searches are filled in from the newest resume, like
   Find jobs. The list is in `frontend/src/lib/training-sites.ts`.
-- **Start without an account** (`/try`): anyone can build a resume with the full editor. It stays in
-  their browser until they sign in, which saving and downloading need; it is then saved to their
-  account by itself.
+- **Start without an account** (`/try`): a guest can build one resume with the full editor and download
+  or print it 3 times. It lasts until they close the tab; signing in saves it to their account and
+  removes the limits. The limits are counted in the browser (`frontend/src/lib/guest-limits.ts`), so
+  they are a nudge, not a lock. A photo is left out of a guest's PDF, since `/api/drive-photos` needs
+  a sign-in.
 - **Share**: a public read-only link (`/r/<token>`) that can be turned off again.
 - **Import**: start from an existing PDF or Word (.docx) resume. The text is read in the
   browser and sorted into sections by best guess; anything it can't place goes under "Other".
@@ -260,7 +262,7 @@ slow, and it has no cron: unused sign-in tokens are cleared at each start and at
 | Description formatting (bold, links, bullets) | `frontend/src/lib/rich-text.ts` |
 | Upgrading older saved resumes | `frontend/src/lib/content.ts` |
 | Editor (shared by guests and saved resumes) | `frontend/src/components/resume/editor/resume-editor-form.tsx` |
-| Making a resume without an account | `frontend/src/pages/try.tsx`, `frontend/src/lib/guest-resume.ts` |
+| Making a resume without an account | `frontend/src/pages/try.tsx`, `frontend/src/pages/try-preview.tsx`, `frontend/src/lib/guest-resume.ts` |
 | Editor sections | `frontend/src/components/resume/editor/` |
 | Checks before download | `frontend/src/lib/checks.ts` |
 | Word export | `frontend/src/lib/word/` |

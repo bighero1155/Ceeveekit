@@ -11,6 +11,7 @@ import Settings from '@/pages/settings';
 import SharedResume from '@/pages/shared';
 import Training from '@/pages/training';
 import TryPage from '@/pages/try';
+import TryPreview from '@/pages/try-preview';
 import Welcome from '@/pages/welcome';
 import { Route, Routes } from 'react-router-dom';
 
@@ -21,8 +22,9 @@ export default function App() {
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
 
-            {/* Make a resume without an account; saving it needs one. */}
+            {/* Make one resume without an account; saving it needs one. */}
             <Route path="/try" element={<TryPage />} />
+            <Route path="/try/preview" element={<TryPreview />} />
 
             <Route element={<GuestOnly />}>
                 <Route path="/login" element={<Login />} />

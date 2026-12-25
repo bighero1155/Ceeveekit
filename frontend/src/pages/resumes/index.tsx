@@ -28,7 +28,7 @@ export default function ResumesIndex() {
     const [actionError, setActionError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
     const [importing, setImporting] = useState(false);
-    // Made on this device before signing in, and not saved to an account yet.
+    // Made in this tab before signing in, and not saved to an account yet.
     const [guestResume, setGuestResume] = useState(readGuestResume);
     const fileInput = useRef<HTMLInputElement>(null);
 
@@ -130,7 +130,7 @@ export default function ResumesIndex() {
                 {guestResume && (
                     <div className="bg-card border-primary/40 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-sm">
                         <p>
-                            <span className="font-medium">&quot;{guestResume.title}&quot; was made on this device without signing in.</span>{' '}
+                            <span className="font-medium">&quot;{guestResume.title}&quot; was made without signing in.</span>{' '}
                             <span className="text-muted-foreground">Open it to save it to your account.</span>
                         </p>
                         <div className="flex shrink-0 gap-2">

@@ -123,6 +123,20 @@ tokens are, at each sign-in and by a daily scheduled job (`php artisan tokens:pr
 Unsaved editor changes are kept in the browser until saved, and offered back if a save never
 happened (for example after being signed out).
 
+### Bot protection (Cloudflare Turnstile)
+
+The sign-in page can show a Turnstile check, which the backend verifies before it sends anyone to
+Google. In the Cloudflare dashboard > Turnstile, add a widget in Managed mode and list the
+hostnames that show the sign-in page (without `https://`). It gives two keys:
+
+- **Site key** (public): `VITE_TURNSTILE_SITE_KEY` in `frontend/.env`, or in Vercel's variables.
+  It is built into the frontend, so rebuild or redeploy after changing it.
+- **Secret key** (private): `TURNSTILE_SECRET_KEY` in `backend/.env`, or in Render's variables.
+
+Set the site key and deploy the frontend **first**, then the secret key: with only the secret key
+set, nobody can sign in. To turn the check off, remove the secret key first. With both empty it is
+off. For local work, `.env.example` lists Cloudflare's test keys, which always pass.
+
 ## Deploying
 
 In production there is one server and one domain: Laravel answers `/api/...` and also serves
@@ -208,7 +222,8 @@ GOOGLE_REDIRECT_URI=https://<app>.vercel.app/api/auth/google/callback
 ```
 
 **Vercel (frontend)**: Root Directory `frontend`. Put the Render address in the `/api/` rewrite
-in `frontend/vercel.json`. Optional variable: `VITE_CONTACT_EMAIL`.
+in `frontend/vercel.json`. Optional variables: `VITE_CONTACT_EMAIL`,
+`VITE_TURNSTILE_SITE_KEY` (with `TURNSTILE_SECRET_KEY` on Render, see Bot protection above).
 
 **Google console**: `https://<app>.vercel.app` as an authorized JavaScript origin and the
 `GOOGLE_REDIRECT_URI` above as an authorized redirect URI.
@@ -224,6 +239,7 @@ slow, and it has no cron: unused sign-in tokens are cleared at each start and at
 | Current user, logout | `backend/app/Http/Controllers/Api/AuthController.php` |
 | Account settings (name, delete) | `backend/app/Http/Controllers/Api/ProfileController.php` |
 | Sign in with Google | `backend/app/Http/Controllers/Auth/GoogleController.php` (routes in `backend/routes/web.php`) |
+| Bot check at sign-in | `backend/app/Support/Turnstile.php`, `frontend/src/components/turnstile.tsx` |
 | Resume API | `backend/app/Http/Controllers/Api/ResumeController.php` |
 | Share links | `backend/app/Http/Controllers/Api/ShareController.php` |
 | Version history | `backend/app/Http/Controllers/Api/ResumeVersionController.php`, `Resume::snapshot()` |

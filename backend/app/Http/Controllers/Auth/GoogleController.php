@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\IdleTokens;
+use App\Support\Turnstile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -23,8 +24,14 @@ use Throwable;
  */
 class GoogleController extends Controller
 {
-    public function redirect(): RedirectResponse
+    public function redirect(Request $request): RedirectResponse
     {
+        // Stops bots here. The callback can't be used to skip this: it needs
+        // the `state` that only this redirect puts in the session.
+        if (! Turnstile::passes($request->query('cf-turnstile-response'))) {
+            return $this->toFrontend('/login', ['error' => 'The security check did not go through. Please try again.']);
+        }
+
         // Only the basics: name, email, and whether Google has verified it.
         return Socialite::driver('google')->scopes(['openid', 'email', 'profile'])->redirect();
     }

@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
  * They describe what the app actually does; update them when that changes.
  */
 
-const UPDATED = 'December 23, 2026';
+const UPDATED = 'December 25, 2026';
 const CONTACT = import.meta.env.VITE_CONTACT_EMAIL?.trim();
 
 function Contact() {
@@ -75,6 +75,16 @@ export function Privacy() {
                 in with Google, to protect that step. There are no advertising or tracking cookies and no analytics.
             </p>
 
+            <h2>Protection against bots</h2>
+            <p>
+                The sign-in page uses Cloudflare Turnstile to tell people from bots. To do that, Cloudflare receives technical details such as your IP
+                address and information about your browser, under{' '}
+                <a href="https://www.cloudflare.com/privacypolicy/" className="text-primary underline underline-offset-4">
+                    Cloudflare’s privacy policy
+                </a>
+                .
+            </p>
+
             <h2>Photos</h2>
             <p>
                 A resume photo is a link to a Google Drive file that you shared. We store only the link. When you download a PDF, our server fetches
@@ -96,8 +106,8 @@ export function Privacy() {
             <h2>How the information is used</h2>
             <p>
                 Only to run Ceeveekit: to sign you in, save your resumes and show them back to you (and to people you share a link with). We don’t
-                sell it, use it for advertising, or share it with anyone else, except where the law requires it. It is stored with the company that
-                hosts our servers.
+                sell it, use it for advertising, or share it with anyone else, except for the bot check described above and where the law requires it.
+                It is stored with the company that hosts our servers.
             </p>
 
             <h2>Deleting your information</h2>

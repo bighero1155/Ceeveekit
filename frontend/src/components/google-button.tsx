@@ -1,17 +1,23 @@
+import Turnstile, { TURNSTILE_SITE_KEY } from '@/components/turnstile';
 import { Button } from '@/components/ui/button';
+import { useState } from 'react';
 
 /**
- * Starts "Continue with Google". A plain link, not a fetch: the browser has
- * to leave the app for Google's sign-in page. The backend sends it back to
+ * Starts "Continue with Google". A plain form, not a fetch: the browser has
+ * to leave the app for Google's sign-in page. The form carries the Turnstile
+ * token, which the backend checks first. The backend sends it back to
  * /auth/callback with a token.
  */
 export default function GoogleButton({ label = 'Continue with Google' }: { label?: string }) {
+    const [ready, setReady] = useState(!TURNSTILE_SITE_KEY);
+
     return (
-        <Button variant="outline" size="lg" asChild className="w-full">
-            <a href="/api/auth/google/redirect">
+        <form action="/api/auth/google/redirect" method="get" className="grid gap-4">
+            {TURNSTILE_SITE_KEY && <Turnstile siteKey={TURNSTILE_SITE_KEY} onReady={setReady} />}
+            <Button type="submit" variant="outline" size="lg" disabled={!ready} className="w-full">
                 <GoogleLogo /> {label}
-            </a>
-        </Button>
+            </Button>
+        </form>
     );
 }
 

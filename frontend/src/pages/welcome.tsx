@@ -70,11 +70,7 @@ export default function Welcome() {
                         </h2>
                         <p className="text-muted-foreground">
                             Ceeveekit is a free online resume builder. Try it right away without an account, or sign in with Google to keep your
-                            resumes saved and come back to them anytime. See how we handle your data in our{' '}
-                            <Link to="/privacy" className="text-foreground underline underline-offset-4">
-                                privacy policy
-                            </Link>
-                            .
+                            resumes saved and come back to them anytime.
                         </p>
                     </div>
                 </aside>

@@ -7,7 +7,7 @@ const NOW = new Date().getFullYear();
 const YEARS = Array.from({ length: NOW + 8 - 1960 + 1 }, (_, i) => NOW + 8 - i);
 
 const selectClass =
-    'border-input bg-background focus-visible:ring-ring h-10 rounded-md border px-2 text-sm focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50';
+    'border-input bg-background focus-visible:ring-ring h-10 min-w-0 rounded-md border px-2 text-base focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 md:text-sm';
 
 /**
  * Month + year picker. Stores "YYYY-MM", or "YYYY" when no month is picked,

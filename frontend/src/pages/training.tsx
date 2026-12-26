@@ -79,7 +79,7 @@ export default function Training() {
                             </h2>
                             <p className="text-muted-foreground text-sm">{TRAINING_GROUPS[group].description}</p>
                         </div>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {TRAINING_SITES.filter((s) => s.group === group).map((site) => (
                                 <SiteCard key={site.id} site={site} query={query} location={location} />
                             ))}

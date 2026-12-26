@@ -51,7 +51,7 @@ export default function NewResumeDialog({
 
     return (
         <Dialog open={open} onOpenChange={(o) => !creating && onOpenChange(o)}>
-            <DialogContent className="max-h-[90vh] max-w-5xl overflow-y-auto">
+            <DialogContent className="max-w-5xl">
                 <DialogHeader>
                     <DialogTitle>Choose a resume type</DialogTitle>
                     <DialogDescription>

@@ -23,8 +23,8 @@ export default function Welcome() {
     }, []);
 
     return (
-        <div className="bg-background text-foreground flex min-h-screen flex-col">
-            <header className="mx-auto flex w-full max-w-5xl items-center justify-between p-6">
+        <div className="bg-background text-foreground flex min-h-dvh flex-col">
+            <header className="mx-auto flex w-full max-w-5xl items-center justify-between p-4 sm:p-6">
                 <span className="flex items-center gap-2 font-semibold">
                     <AppLogo /> Ceeveekit
                 </span>
@@ -41,10 +41,10 @@ export default function Welcome() {
                 </nav>
             </header>
 
-            <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-12 px-6 py-16 text-center">
+            <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-10 px-4 py-10 text-center sm:gap-12 sm:px-6 sm:py-16">
                 <div className="space-y-4">
-                    <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Build a polished resume in minutes</h1>
-                    <p className="text-muted-foreground mx-auto max-w-xl text-lg">
+                    <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">Build a polished resume in minutes</h1>
+                    <p className="text-muted-foreground mx-auto max-w-xl text-base sm:text-lg">
                         Fill in your details, pick a template and download a clean PDF or Word file. Your first one needs no account.
                     </p>
                     <Button size="lg" asChild>
@@ -54,7 +54,7 @@ export default function Welcome() {
 
                 <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {features.map(({ icon: Icon, title, text }) => (
-                        <div key={title} className="bg-card rounded-xl border p-6 text-left">
+                        <div key={title} className="bg-card rounded-xl border p-4 text-left sm:p-6">
                             <Icon className="text-primary mb-3 size-6" />
                             <p className="font-semibold">{title}</p>
                             <p className="text-muted-foreground text-sm">{text}</p>

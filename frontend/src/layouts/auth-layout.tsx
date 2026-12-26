@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 export default function AuthLayout({ title, description, children }: { title: string; description: string; children: ReactNode }) {
     return (
-        <div className="bg-background text-foreground flex min-h-screen flex-col items-center justify-center gap-6 p-6">
+        <div className="bg-background text-foreground flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
             <div className="w-full max-w-sm space-y-6">
                 <div className="flex flex-col items-center gap-2 text-center">
                     <Link to="/" className="mb-2 flex items-center gap-2 font-semibold">

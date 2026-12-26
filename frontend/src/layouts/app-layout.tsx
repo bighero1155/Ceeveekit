@@ -37,12 +37,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     };
 
     return (
-        <div className="bg-background text-foreground flex min-h-screen flex-col">
+        <div className="bg-background text-foreground flex min-h-dvh flex-col">
             <header className="border-b print:hidden">
-                <div className="mx-auto flex h-14 max-w-screen-2xl items-center gap-3 px-4 sm:gap-6">
+                <div className="mx-auto flex h-14 max-w-screen-2xl items-center gap-2 px-3 sm:gap-6 sm:px-4">
                     <Link
                         to={user ? '/resumes' : '/'}
-                        className="flex items-center gap-2 font-semibold"
+                        className="flex shrink-0 items-center gap-2 font-semibold"
                         aria-label={user ? 'Ceeveekit, my resumes' : 'Ceeveekit, home'}
                     >
                         <AppLogo /> <span className="hidden sm:inline">Ceeveekit</span>
@@ -55,7 +55,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                     to={to}
                                     end={to === '/resumes'}
                                     className={({ isActive }) =>
-                                        `shrink-0 rounded-md px-2.5 py-1.5 whitespace-nowrap sm:px-3 ${isActive ? 'bg-accent text-accent-foreground dark:bg-muted dark:text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`
+                                        `shrink-0 rounded-md px-2 py-2 whitespace-nowrap sm:px-3 sm:py-1.5 ${isActive ? 'bg-accent text-accent-foreground dark:bg-muted dark:text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`
                                     }
                                 >
                                     {label}
@@ -64,11 +64,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         </nav>
                     )}
 
-                    <div className="ml-auto">
+                    <div className="ml-auto shrink-0">
                         {user ? (
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" className="gap-2" aria-label="Account menu">
+                                    <Button variant="ghost" className="gap-2 px-2 sm:px-4" aria-label="Account menu">
                                         <span className="hidden max-w-40 truncate sm:inline">{user?.name}</span> <ChevronDown className="size-4" />
                                     </Button>
                                 </DropdownMenuTrigger>

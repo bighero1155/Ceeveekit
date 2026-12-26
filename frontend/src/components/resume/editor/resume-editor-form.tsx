@@ -88,22 +88,22 @@ export default function ResumeEditorForm({
             // The browser can only point at an invalid field (e.g. the email)
             // that is visible: on phones, leave the preview first.
             onInvalidCapture={() => flushSync(() => setMobileView('edit'))}
-            className="flex flex-1 flex-col gap-4 p-4"
+            className="flex flex-1 flex-col gap-4 p-3 sm:p-4"
         >
             <Link to={back.to} className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm">
                 <ArrowLeft className="size-4" /> {back.label}
             </Link>
             {/* Toolbar */}
-            <div className="bg-card flex flex-wrap items-end gap-3 rounded-xl border p-3 shadow-sm">
-                <div className="grid min-w-56 flex-1 gap-1.5">
+            <div className="bg-card grid grid-cols-2 gap-3 rounded-xl border p-3 shadow-sm sm:flex sm:flex-wrap sm:items-end">
+                <div className="col-span-2 grid gap-1.5 sm:min-w-56 sm:flex-1">
                     <Label htmlFor="title">Resume name</Label>
                     <Input id="title" value={data.title} onChange={(e) => setData('title', e.target.value)} />
                 </div>
 
-                <div className="grid gap-1.5">
+                <div className="grid content-start gap-1.5">
                     <Label htmlFor="template">Template</Label>
                     <Select value={data.template} onValueChange={(t) => setData('template', t as ResumeTemplate)}>
-                        <SelectTrigger id="template" className="w-48">
+                        <SelectTrigger id="template" className="sm:w-48">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -121,10 +121,10 @@ export default function ResumeEditorForm({
                     )}
                 </div>
 
-                <div className="grid gap-1.5">
+                <div className="grid content-start gap-1.5">
                     <Label htmlFor="paper">Paper</Label>
                     <Select value={data.paper_size} onValueChange={(v) => setData('paper_size', v as PaperSize)}>
-                        <SelectTrigger id="paper" className="w-48">
+                        <SelectTrigger id="paper" className="sm:w-48">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -137,15 +137,15 @@ export default function ResumeEditorForm({
                     </Select>
                 </div>
 
-                <div className="grid gap-1.5">
+                <div className="col-span-2 grid gap-1.5">
                     <Label>Accent color</Label>
-                    <div className="flex h-10 items-center gap-1.5">
+                    <div className="flex h-10 items-center gap-3 sm:gap-1.5">
                         {ACCENTS.map((c) => (
                             <button
                                 key={c}
                                 type="button"
                                 onClick={() => setData('accent_color', c)}
-                                className={`ring-offset-background size-6 rounded-full ring-offset-2 ${data.accent_color === c ? 'ring-foreground ring-2' : ''}`}
+                                className={`ring-offset-background size-7 rounded-full ring-offset-2 sm:size-6 ${data.accent_color === c ? 'ring-foreground ring-2' : ''}`}
                                 style={{ backgroundColor: c }}
                                 aria-label={`Accent ${c}`}
                             />
@@ -160,8 +160,9 @@ export default function ResumeEditorForm({
                     </div>
                 </div>
 
-                <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-                    <span className="text-muted-foreground mr-1 text-sm" aria-live="polite">
+                {/* Phones: the status and undo, then buttons that fill the width. */}
+                <div className="col-span-2 flex flex-wrap items-center gap-2 sm:ml-auto sm:justify-end max-sm:[&>a]:grow max-sm:[&>button]:grow">
+                    <span className="text-muted-foreground mr-1 text-sm max-sm:grow max-sm:basis-3/5" aria-live="polite">
                         {status}
                     </span>
                     <div className="flex">
@@ -195,7 +196,7 @@ export default function ResumeEditorForm({
                         role="tab"
                         aria-selected={mobileView === v}
                         onClick={() => setMobileView(v)}
-                        className={`rounded-md py-1.5 text-sm font-medium ${mobileView === v ? 'bg-background shadow-sm' : 'text-muted-foreground'}`}
+                        className={`rounded-md py-2 text-sm font-medium ${mobileView === v ? 'bg-background shadow-sm' : 'text-muted-foreground'}`}
                     >
                         {v === 'edit' ? 'Edit' : 'Preview'}
                     </button>
@@ -282,7 +283,7 @@ export default function ResumeEditorForm({
 
                 {/* Live preview */}
                 <div className={mobileView === 'preview' ? 'block' : 'hidden lg:block'}>
-                    <div className="bg-muted rounded-xl p-2 sm:p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-auto">
+                    <div className="bg-muted rounded-xl p-2 sm:p-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-auto">
                         <ScaledPreview>
                             <ResumeDocument content={content} template={data.template} accent={data.accent_color} paper={data.paper_size} />
                         </ScaledPreview>

@@ -30,15 +30,18 @@ export default function ShowResume() {
             resume={resume}
             check
             start={
-                <Button variant="ghost" asChild>
+                <Button variant="ghost" className="px-2 sm:px-4" asChild>
                     <Link to={editLink}>
-                        <ArrowLeft /> Back to editor
+                        <ArrowLeft />
+                        <span>
+                            Back<span className="hidden sm:inline"> to editor</span>
+                        </span>
                     </Link>
                 </Button>
             }
             actions={
                 <>
-                    <Button variant="ghost" asChild title="Where to apply with this resume">
+                    <Button variant="ghost" className="px-2 sm:px-4" asChild title="Where to apply with this resume">
                         <Link to="/jobs">
                             <Briefcase /> Find jobs
                         </Link>

@@ -167,7 +167,7 @@ export default function ResumesIndex() {
                 {resumes === null && !error && <LoaderCircle className="text-muted-foreground mx-auto mt-12 size-6 animate-spin" />}
 
                 {resumes?.length === 0 && (
-                    <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-xl border border-dashed p-12 text-center">
+                    <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-xl border border-dashed p-6 text-center sm:p-12">
                         <FileText className="text-muted-foreground size-10" />
                         <div>
                             <p className="font-medium">No resumes yet</p>

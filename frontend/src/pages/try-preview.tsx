@@ -48,9 +48,12 @@ export default function TryPreview() {
                 allowUse={allowUse}
                 onUsed={countUse}
                 start={
-                    <Button variant="ghost" asChild>
+                    <Button variant="ghost" className="px-2 sm:px-4" asChild>
                         <Link to="/try">
-                            <ArrowLeft /> Back to editor
+                            <ArrowLeft />
+                            <span>
+                                Back<span className="hidden sm:inline"> to editor</span>
+                            </span>
                         </Link>
                     </Button>
                 }
@@ -58,10 +61,10 @@ export default function TryPreview() {
                     <>
                         {!user && (
                             <span className="text-muted-foreground text-sm" aria-live="polite">
-                                {left === 0 ? 'No free downloads left' : `${left} free ${left === 1 ? 'download' : 'downloads'} left`}
+                                {left === 0 ? 'No' : left} free <span className="hidden sm:inline">{left === 1 ? 'download' : 'downloads'} </span>left
                             </span>
                         )}
-                        <Button variant="ghost" asChild>
+                        <Button variant="ghost" className="px-2 sm:px-4" asChild>
                             {user ? (
                                 <Link to={GUEST_SAVE_PATH}>
                                     <Save /> Save to my account

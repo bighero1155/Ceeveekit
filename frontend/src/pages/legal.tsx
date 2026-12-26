@@ -29,7 +29,7 @@ function LegalPage({ title, children }: { title: string; children: ReactNode }) 
     }, [title]);
 
     return (
-        <div className="bg-background text-foreground flex min-h-screen flex-col">
+        <div className="bg-background text-foreground flex min-h-dvh flex-col">
             <header className="mx-auto flex w-full max-w-3xl items-center p-6">
                 <Link to="/" className="flex items-center gap-2 font-semibold">
                     <AppLogo /> Ceeveekit

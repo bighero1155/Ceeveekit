@@ -93,7 +93,7 @@ export default function HistoryDialog({
                     <History /> History
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-4xl">
+            <DialogContent className="sm:max-w-4xl">
                 <DialogHeader>
                     <DialogTitle>Version history</DialogTitle>
                     <DialogDescription>
@@ -107,8 +107,8 @@ export default function HistoryDialog({
                 )}
 
                 {list && list.length > 0 && (
-                    <div className="grid min-h-0 gap-4 sm:grid-cols-[14rem_1fr]">
-                        <ul className="max-h-[60vh] space-y-1 overflow-auto pr-1">
+                    <div className="grid min-h-0 grid-cols-1 gap-4 sm:grid-cols-[14rem_1fr]">
+                        <ul className="max-h-[25dvh] space-y-1 overflow-auto pr-1 sm:max-h-[60dvh]">
                             {list.map((v) => (
                                 <li key={v.id}>
                                     <button
@@ -125,7 +125,7 @@ export default function HistoryDialog({
                             ))}
                         </ul>
                         <div className="flex min-h-0 flex-col gap-3">
-                            <div className="bg-muted relative max-h-[52vh] overflow-auto rounded-lg p-3">
+                            <div className="bg-muted relative max-h-[52dvh] overflow-auto rounded-lg p-3">
                                 {loadingId !== null && <LoaderCircle className="text-muted-foreground absolute top-3 right-3 size-5 animate-spin" />}
                                 {selected && (
                                     <ScaledPreview>
@@ -138,7 +138,12 @@ export default function HistoryDialog({
                                     </ScaledPreview>
                                 )}
                             </div>
-                            <Button type="button" onClick={restore} disabled={!selected || restoring || loadingId !== null} className="self-end">
+                            <Button
+                                type="button"
+                                onClick={restore}
+                                disabled={!selected || restoring || loadingId !== null}
+                                className="w-full sm:w-auto sm:self-end"
+                            >
                                 {restoring && <LoaderCircle className="animate-spin" />} Restore this version
                             </Button>
                         </div>

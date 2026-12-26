@@ -88,13 +88,27 @@ export function RichTextField({
             <div className="flex items-center justify-between gap-2">
                 <Label htmlFor={id}>{label}</Label>
                 <div className="flex gap-0.5" role="toolbar" aria-label={`${label} formatting`}>
-                    <Button type="button" variant="ghost" size="icon" className="size-7" onClick={bold} title="Bold (wraps the selection in **)">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 pointer-coarse:size-9"
+                        onClick={bold}
+                        title="Bold (wraps the selection in **)"
+                    >
                         <Bold className="size-3.5" />
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" className="size-7" onClick={link} title="Link">
+                    <Button type="button" variant="ghost" size="icon" className="size-7 pointer-coarse:size-9" onClick={link} title="Link">
                         <Link2 className="size-3.5" />
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" className="size-7" onClick={bullets} title="Bullet points">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 pointer-coarse:size-9"
+                        onClick={bullets}
+                        title="Bullet points"
+                    >
                         <List className="size-3.5" />
                     </Button>
                 </div>

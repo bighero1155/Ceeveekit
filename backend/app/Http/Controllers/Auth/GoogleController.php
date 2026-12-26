@@ -58,6 +58,10 @@ class GoogleController extends Controller
 
         $user = $this->findOrCreateUser($google);
 
+        if (! $user) {
+            return $this->toFrontend('/login', ['error' => 'This email address already belongs to an account that uses a different Google sign-in.']);
+        }
+
         // Clear out this user's expired tokens, in case the scheduler isn't running.
         if (IdleTokens::minutes()) {
             IdleTokens::expired()->whereMorphedTo('tokenable', $user)->delete();
@@ -70,7 +74,8 @@ class GoogleController extends Controller
         return redirect()->away(config('app.frontend_url').'/auth/callback#token='.urlencode($token));
     }
 
-    private function findOrCreateUser(GoogleUser $google): User
+    /** Null when the email belongs to an account linked to another Google account. */
+    private function findOrCreateUser(GoogleUser $google): ?User
     {
         $email = strtolower($google->getEmail());
 
@@ -80,6 +85,13 @@ class GoogleController extends Controller
         // 2. Has an email/password account with this address. Google has
         //    verified they own it, so it's safe to link the two.
         $user ??= User::where('email', $email)->first();
+
+        // That account already belongs to another Google account. An address can
+        // be given to someone new (at a company, say), who must not get the
+        // previous owner's resumes with it.
+        if ($user?->google_id && $user->google_id !== $google->getId()) {
+            return null;
+        }
 
         // 3. New here.
         $user ??= new User(['name' => $google->getName() ?: strstr($email, '@', true), 'email' => $email]);

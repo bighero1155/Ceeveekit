@@ -38,7 +38,9 @@ export function useResumeEditor(resume: Resume) {
     const [savedJson, setSavedJson] = useState(() => JSON.stringify(pick(resume)));
     const [errors, setErrors] = useState<ValidationErrors>({});
     const [saving, setSaving] = useState(false);
-    const [failed, setFailed] = useState(false);
+    // Failed saves in a row. Counted, so that each one sets off another retry.
+    const [failures, setFailures] = useState(0);
+    const failed = failures > 0;
     // Unsaved changes from last time (e.g. the sign-in expired mid-edit), waiting for the person to restore or discard.
     const [draft, setDraft] = useState(() => leftoverDraft(resume));
 
@@ -48,7 +50,8 @@ export function useResumeEditor(resume: Resume) {
 
     /** Saves the current data. Resolves true when it was stored. */
     const save = useCallback(async (): Promise<boolean> => {
-        if (inFlight.current) await inFlight.current;
+        // A loop: another waiting save may have started first.
+        while (inFlight.current) await inFlight.current;
 
         // Remember exactly what was sent: edits typed while the request is in
         // flight must still count as unsaved afterwards.
@@ -61,12 +64,15 @@ export function useResumeEditor(resume: Resume) {
                 setSavedJson(JSON.stringify(snapshot));
                 if (dataRef.current === snapshot) clearDraft(resume.id);
                 setErrors({});
-                setFailed(false);
+                setFailures(0);
                 return true;
             })
             .catch((err) => {
-                if (err instanceof ApiError && err.status === 422) setErrors(err.errors);
-                else setFailed(true);
+                if (err instanceof ApiError && err.status === 422) {
+                    // Trying again won't help until the person changes something.
+                    setErrors(err.errors);
+                    setFailures(0);
+                } else setFailures((n) => n + 1);
                 return false;
             })
             .finally(() => {
@@ -94,10 +100,10 @@ export function useResumeEditor(resume: Resume) {
 
     // A save that failed (e.g. lost connection) is tried again on its own.
     useEffect(() => {
-        if (!failed || !isDirty) return;
+        if (!failures || !isDirty) return;
         const timer = setTimeout(() => void save(), RETRY_DELAY_MS);
         return () => clearTimeout(timer);
-    }, [failed, isDirty, save]);
+    }, [failures, isDirty, save]);
 
     // Leaving the editor inside the app (a link, Preview) unmounts it before
     // the autosave timer fires: save what's left on the way out.

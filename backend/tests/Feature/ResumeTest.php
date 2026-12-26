@@ -121,6 +121,21 @@ class ResumeTest extends TestCase
         }
     }
 
+    public function test_a_resume_can_be_long_but_not_huge(): void
+    {
+        $resume = Resume::factory()->create();
+        Sanctum::actingAs($resume->user);
+        $payload = $this->validPayload();
+        $job = [...$payload['content']['experience'][0], 'description' => str_repeat('a', 5000)];
+
+        $payload['content']['experience'] = array_fill(0, 30, $job);
+        $this->putJson("/api/resumes/{$resume->id}", $payload)->assertOk();
+
+        $payload['content']['volunteering'] = array_fill(0, 30, $job);
+        $this->putJson("/api/resumes/{$resume->id}", $payload)->assertUnprocessable()->assertJsonValidationErrors(['content']);
+        $this->postJson('/api/resumes', $payload)->assertUnprocessable()->assertJsonValidationErrors(['content']);
+    }
+
     public function test_unknown_content_keys_are_not_stored(): void
     {
         $resume = Resume::factory()->create();

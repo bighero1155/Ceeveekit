@@ -11,6 +11,9 @@ class UpdateResumeRequest extends FormRequest
     /** A built-in section name or "custom:<id>". Keep in sync with types/resume.ts. */
     public const SECTION_KEY = '/^(summary|experience|education|skills|projects|certifications|awards|languages|volunteering|references|custom:[\w-]{1,64})$/';
 
+    /** The most one resume's content may take up. A long real one is under a tenth of this. */
+    public const MAX_CONTENT_BYTES = 200_000;
+
     public function authorize(): bool
     {
         return $this->user()->can('update', $this->route('resume'));
@@ -42,7 +45,12 @@ class UpdateResumeRequest extends FormRequest
         $longText = ['nullable', 'string', 'max:5000'];
 
         return [
-            'content' => ['required', 'array'],
+            // Every field has its own limit, but all of them full would be megabytes.
+            'content' => ['required', 'array', function (string $attribute, mixed $value, \Closure $fail) {
+                if (strlen((string) json_encode($value, JSON_UNESCAPED_UNICODE)) > self::MAX_CONTENT_BYTES) {
+                    $fail('This resume is too long to save. Shorten some descriptions or remove some entries.');
+                }
+            }],
             'content.personal' => ['required', 'array'],
             'content.personal.full_name' => $text,
             'content.personal.headline' => $text,

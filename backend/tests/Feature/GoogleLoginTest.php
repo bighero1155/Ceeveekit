@@ -64,6 +64,18 @@ class GoogleLoginTest extends TestCase
         $this->assertSame('renamed@example.com', $user->fresh()->email);
     }
 
+    public function test_another_google_account_with_the_same_email_does_not_take_over_the_account(): void
+    {
+        $user = User::factory()->create(['email' => 'jane@company.com', 'google_id' => 'g-first-jane']);
+        $this->fakeGoogle('g-second-jane', 'jane@company.com', 'Jane');
+
+        $location = $this->get('/api/auth/google/callback?code=abc')->headers->get('Location');
+
+        $this->assertStringStartsWith(config('app.frontend_url').'/login?error=', $location);
+        $this->assertSame('g-first-jane', $user->fresh()->google_id);
+        $this->assertSame(0, $user->tokens()->count());
+    }
+
     public function test_unverified_google_emails_are_refused(): void
     {
         $this->fakeGoogle('g-1', 'x@example.com', 'X', emailVerified: false);

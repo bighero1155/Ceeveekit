@@ -61,9 +61,11 @@ export function checkResume(content: ResumeContent, pages?: number, templateTitl
     }
 
     // Jobs without dates look unfinished.
-    const undated = [...content.experience, ...content.volunteering].filter((j) => (j.position.trim() || j.company.trim()) && !j.start_date.trim());
-    const hiddenJobs = content.layout.hidden.includes('experience') && content.layout.hidden.includes('volunteering');
-    if (undated.length && !hiddenJobs) {
+    const undated = (['experience', 'volunteering'] as const)
+        .filter((key) => !content.layout.hidden.includes(key))
+        .flatMap((key) => content[key])
+        .filter((j) => (j.position.trim() || j.company.trim()) && !j.start_date.trim());
+    if (undated.length) {
         issues.push({
             id: 'dates',
             message: undated.length === 1 ? 'One position has no start date.' : `${undated.length} positions have no start date.`,

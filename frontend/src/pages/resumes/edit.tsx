@@ -95,6 +95,17 @@ function ResumeEditor({ resume }: { resume: Resume }) {
                 </div>
             )}
 
+            {Object.keys(errors).length > 0 && (
+                <div role="alert" className="border-destructive/50 text-destructive rounded-xl border p-3 text-sm">
+                    <p className="font-medium">Your latest changes are not saved yet. Fix these first:</p>
+                    <ul className="mt-1 list-disc pl-5">
+                        {[...new Set(Object.values(errors))].map((message) => (
+                            <li key={message}>{message}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+
             {importedFrom && <ImportedNotice fileName={importedFrom} />}
         </ResumeEditorForm>
     );

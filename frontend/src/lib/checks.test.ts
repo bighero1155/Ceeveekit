@@ -65,6 +65,15 @@ describe('checkResume', () => {
         expect(issue?.detail).toBe('Intern, Red Cross');
     });
 
+    it('ignores positions without dates in a hidden section', () => {
+        const content = complete();
+        content.volunteering.push({ ...emptyItem.volunteering(), company: 'Red Cross' });
+        expect(ids(content)).toContain('dates');
+
+        content.layout.hidden.push('volunteering');
+        expect(ids(content)).not.toContain('dates');
+    });
+
     it('warns about more than one page only', () => {
         expect(ids(complete(), 1)).toEqual([]);
         expect(checkResume(complete(), 2)[0].message).toBe('Your resume runs onto 2 pages.');

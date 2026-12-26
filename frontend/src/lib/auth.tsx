@@ -1,4 +1,4 @@
-import { api, setUnauthorizedHandler, tokenStore } from '@/lib/api';
+import { api, ApiError, setUnauthorizedHandler, tokenStore } from '@/lib/api';
 import { clearAllDrafts } from '@/lib/drafts';
 import { type User } from '@/types/user';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -54,6 +54,9 @@ export const signInStarted = {
     },
 };
 
+/** Waits between tries to restore a sign-in while the server can't be reached (it may be waking up). */
+const RESTORE_RETRY_MS = [2000, 4000, 8000];
+
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(() => tokenStore.get() !== null);
@@ -73,14 +76,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             signOutLocally();
         });
 
-        if (tokenStore.get()) {
-            api.get<User>('/user')
-                .then(setUser)
-                .catch(signOutLocally)
-                .finally(() => setLoading(false));
-        }
+        let cancelled = false;
+        const restore = async () => {
+            for (let attempt = 0; !cancelled; attempt++) {
+                try {
+                    const restored = await api.get<User>('/user');
+                    if (!cancelled) setUser(restored);
+                    break;
+                } catch (err) {
+                    // Refused: the handler above has already signed them out.
+                    if (err instanceof ApiError && err.status === 401) break;
+                    // Anything else says nothing about the sign-in, so keep it.
+                    if (attempt >= RESTORE_RETRY_MS.length) {
+                        if (!cancelled) {
+                            sessionStorage.setItem(
+                                NOTICE_KEY,
+                                'Ceeveekit could not be reached. You may still be signed in: reload this page in a minute.',
+                            );
+                        }
+                        break;
+                    }
+                    await new Promise((resolve) => setTimeout(resolve, RESTORE_RETRY_MS[attempt]));
+                }
+            }
+            if (!cancelled) setLoading(false);
+        };
+        if (tokenStore.get()) void restore();
 
         return () => {
+            cancelled = true;
             setUnauthorizedHandler(null);
         };
     }, [signOutLocally]);

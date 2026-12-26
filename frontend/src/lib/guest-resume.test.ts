@@ -1,5 +1,4 @@
 import { clearAllDrafts } from '@/lib/drafts';
-import { FREE_DOWNLOADS, guestLimits } from '@/lib/guest-limits';
 import { clearGuestResume, newGuestResume, readGuestResume, writeGuestResume } from '@/lib/guest-resume';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -50,28 +49,5 @@ describe('guest resume', () => {
             },
         });
         expect(writeGuestResume(newGuestResume())).toBe(false);
-    });
-});
-
-describe('guest limits', () => {
-    it('allows one resume', () => {
-        expect(guestLimits.canCreate()).toBe(true);
-        guestLimits.countResume();
-        expect(guestLimits.canCreate()).toBe(false);
-    });
-
-    it('allows a few downloads, counted apart from resumes', () => {
-        guestLimits.countResume();
-        for (let left = FREE_DOWNLOADS; left > 0; left--) {
-            expect(guestLimits.downloadsLeft()).toBe(left);
-            guestLimits.countDownload();
-        }
-        expect(guestLimits.downloadsLeft()).toBe(0);
-        expect(guestLimits.canCreate()).toBe(false);
-    });
-
-    it('survives damaged data', () => {
-        localStorage.setItem('guest-usage', 'nonsense');
-        expect(guestLimits.downloadsLeft()).toBe(FREE_DOWNLOADS);
     });
 });

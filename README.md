@@ -31,11 +31,10 @@ Build resumes with a live preview, pick a template, and download them as PDF or 
   LinkedIn Learning, Microsoft Learn, Cisco, HubSpot), free practice (freeCodeCamp, YouTube) and
   seminars (web search, Eventbrite, Meetup). Searches are filled in from the newest resume, like
   Find jobs. The list is in `frontend/src/lib/training-sites.ts`.
-- **Start without an account** (`/try`): a guest can build one resume with the full editor and download
-  or print it 3 times. It lasts until they close the tab; signing in saves it to their account and
-  removes the limits. The limits are counted in the browser (`frontend/src/lib/guest-limits.ts`), so
-  they are a nudge, not a lock. A photo is left out of a guest's PDF, since `/api/drive-photos` needs
-  a sign-in.
+- **Start without an account** (`/try`): a guest can create, preview, download and print resumes for
+  free, without limits, one at a time. The resume lasts until they close the tab or start a new one;
+  saving it, or adding a photo, needs a sign-in (so does `/api/drive-photos`).
+- **Resume limit**: an account can keep 50 resumes (`Resume::MAX_PER_USER` in `backend/app/Models/Resume.php`).
 - **Share**: a public read-only link (`/r/<token>`) that can be turned off again.
 - **Import**: start from an existing PDF or Word (.docx) resume. The text is read in the
   browser and sorted into sections by best guess; anything it can't place goes under "Other".

@@ -14,6 +14,9 @@ const KEY = 'guest';
 /** The address that saves the guest resume once the person has signed in. */
 export const GUEST_SAVE_PATH = '/try?save=1';
 
+/** Router state for /login: come back afterwards and save the guest resume. */
+export const signInToSave = { from: GUEST_SAVE_PATH, notice: 'Sign in to save your resume to your account. It is free.' };
+
 /** Fills in what a new resume leaves out, like ResumeController::store() does. */
 export function newGuestResume(parts: Partial<ResumeForm> = {}): ResumeForm {
     return { title: 'Untitled resume', template: 'classic', accent_color: '#2563eb', paper_size: 'a4', content: emptyContent(), ...parts };

@@ -34,6 +34,7 @@ export default function ResumeEditorForm({
     onSubmit,
     back,
     actions,
+    allowPhoto = true,
     children,
 }: {
     form: ResumeFormState;
@@ -44,6 +45,8 @@ export default function ResumeEditorForm({
     back: { to: string; label: string };
     /** Toolbar buttons after undo and redo. */
     actions: ReactNode;
+    /** Photos need an account: the PDF gets them through a signed-in API. */
+    allowPhoto?: boolean;
     /** Notices between the toolbar and the fields. */
     children?: ReactNode;
 }) {
@@ -256,11 +259,15 @@ export default function ResumeEditorForm({
                                 className="sm:col-span-2"
                                 error={err('content.personal.linkedin')}
                             />
-                            <PhotoField
-                                value={content.personal.photo_url}
-                                onChange={(v) => setPersonal('photo_url', v)}
-                                error={err('content.personal.photo_url')}
-                            />
+                            {allowPhoto ? (
+                                <PhotoField
+                                    value={content.personal.photo_url}
+                                    onChange={(v) => setPersonal('photo_url', v)}
+                                    error={err('content.personal.photo_url')}
+                                />
+                            ) : (
+                                <p className="text-muted-foreground text-sm sm:col-span-2">Want a photo on your resume? Sign in to add one.</p>
+                            )}
                         </div>
                     </SectionCard>
 

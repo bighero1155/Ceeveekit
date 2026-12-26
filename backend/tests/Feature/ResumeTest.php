@@ -163,6 +163,27 @@ class ResumeTest extends TestCase
         $this->assertModelMissing($resume);
     }
 
+    public function test_an_account_can_keep_a_limited_number_of_resumes(): void
+    {
+        $user = User::factory()->create();
+        $resumes = Resume::factory()->for($user)->count(Resume::MAX_PER_USER - 1)->create();
+        Resume::factory()->create(); // Someone else's doesn't count.
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/resumes')->assertCreated();
+
+        $this->postJson('/api/resumes')
+            ->assertConflict()
+            ->assertJsonPath('message', 'You can save up to 50 resumes. Delete one you no longer need, then try again.');
+        $this->postJson("/api/resumes/{$resumes[0]->id}/duplicate")->assertConflict();
+        $this->assertSame(50, $user->resumes()->count());
+
+        // The ones they have still work, and deleting one makes room.
+        $this->putJson("/api/resumes/{$resumes[0]->id}", $this->validPayload())->assertOk();
+        $this->deleteJson("/api/resumes/{$resumes[1]->id}")->assertNoContent();
+        $this->postJson("/api/resumes/{$resumes[0]->id}/duplicate")->assertCreated();
+    }
+
     public function test_a_resume_can_start_from_a_ready_made_type(): void
     {
         Sanctum::actingAs(User::factory()->create());

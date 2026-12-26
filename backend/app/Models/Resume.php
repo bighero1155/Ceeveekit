@@ -19,6 +19,9 @@ class Resume extends Model
     /** Keep in sync with PaperSize in frontend/src/lib/paper.ts. */
     public const PAPER_SIZES = ['a4', 'letter', 'folio', 'legal'];
 
+    /** How many one account can keep, so nobody can fill the database. */
+    public const MAX_PER_USER = 50;
+
     protected $fillable = ['title', 'template', 'accent_color', 'paper_size', 'content'];
 
     /** @var array<string, mixed> */

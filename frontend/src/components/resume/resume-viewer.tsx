@@ -24,8 +24,6 @@ export default function ResumeViewer({
     actions,
     fixLink,
     notice,
-    allowUse,
-    onUsed,
 }: {
     resume: ResumeDocumentData;
     /** API path for the photo bytes when not signed in (shared links). */
@@ -40,10 +38,6 @@ export default function ResumeViewer({
     fixLink?: ReactNode;
     /** A line under the bar. */
     notice?: string;
-    /** Asked before each download or print; false stops it (guest limit). */
-    allowUse?: () => boolean;
-    /** Called after each download, and as each print starts. */
-    onUsed?: () => void;
 }) {
     const paper = useRef<HTMLDivElement>(null);
     const [busy, setBusy] = useState<Format | null>(null);
@@ -57,7 +51,6 @@ export default function ResumeViewer({
         try {
             if (format === 'pdf') await downloadResumePdf(resume, photoPath);
             else await downloadResumeDocx(resume);
-            onUsed?.();
         } catch (err) {
             console.error(err);
             setError(`Could not create the ${format === 'pdf' ? 'PDF' : 'Word file'}. Please try again.`);
@@ -66,14 +59,7 @@ export default function ResumeViewer({
         }
     };
 
-    const print = () => {
-        if (allowUse && !allowUse()) return;
-        onUsed?.();
-        window.print();
-    };
-
     const request = (format: Format) => {
-        if (allowUse && !allowUse()) return;
         if (!check) return void download(format);
         // offsetHeight ignores the scaling, so it still tells the page count.
         const height = paper.current?.offsetHeight ?? 0;
@@ -96,7 +82,7 @@ export default function ResumeViewer({
                 {actions && <div className="ml-auto flex items-center gap-1 sm:gap-2">{actions}</div>}
                 {/* Phones: a row of its own, shared evenly by the three buttons. */}
                 <div className="flex w-full gap-2 *:grow *:px-3 max-[359px]:gap-1 max-[359px]:*:gap-1.5 max-[359px]:*:px-2 md:ml-auto md:w-auto md:*:grow-0 md:*:px-4">
-                    <Button variant="outline" onClick={print}>
+                    <Button variant="outline" onClick={() => window.print()}>
                         <Printer /> Print
                     </Button>
                     <Button variant="outline" onClick={() => request('docx')} disabled={busy !== null}>

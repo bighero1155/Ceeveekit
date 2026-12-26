@@ -26,13 +26,13 @@ class ResumeController extends Controller
     {
         $validated = $request->validated();
 
-        $resume = $request->user()->resumes()->create([
+        $resume = $request->user()->addResume(new Resume([
             'title' => $validated['title'] ?? 'Untitled resume',
             'template' => $validated['template'] ?? 'classic',
             'accent_color' => $validated['accent_color'] ?? '#2563eb',
             'paper_size' => $validated['paper_size'] ?? 'a4',
             'content' => $validated['content'] ?? Resume::emptyContent($request->user()),
-        ]);
+        ]));
 
         return response()->json($resume, 201);
     }
@@ -57,14 +57,14 @@ class ResumeController extends Controller
         return response()->json($resume);
     }
 
-    public function duplicate(Resume $resume): JsonResponse
+    public function duplicate(Request $request, Resume $resume): JsonResponse
     {
         Gate::authorize('view', $resume);
 
         // A copy starts private: the share link belongs to the original.
         $copy = $resume->replicate(['share_token']);
         $copy->title = $resume->title.' (copy)';
-        $copy->save();
+        $request->user()->addResume($copy);
 
         return response()->json($copy, 201);
     }

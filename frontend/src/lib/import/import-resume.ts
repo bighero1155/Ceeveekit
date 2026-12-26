@@ -1,4 +1,5 @@
 import { type ResumeForm } from '@/hooks/use-resume-form';
+import { resumeLimitMessage } from '@/lib/api';
 import { parseResumeText } from '@/lib/import/parse-resume';
 import { ImportError, readResumeFile } from '@/lib/import/read-file';
 
@@ -12,4 +13,4 @@ export async function importResume(file: File): Promise<Pick<ResumeForm, 'title'
 }
 
 export const importErrorMessage = (err: unknown) =>
-    err instanceof ImportError ? err.message : 'Could not import that file. Please try another one.';
+    err instanceof ImportError ? err.message : (resumeLimitMessage(err) ?? 'Could not import that file. Please try another one.');

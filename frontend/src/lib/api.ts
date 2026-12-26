@@ -76,6 +76,9 @@ export const api = {
     },
 };
 
+/** The server's explanation when the account already has the most resumes it can keep, else null. */
+export const resumeLimitMessage = (err: unknown) => (err instanceof ApiError && err.status === 409 ? err.message : null);
+
 /** Turns a failed request into form errors: field errors, or one message under `form`. */
 export function formErrors(err: unknown): ValidationErrors {
     if (!(err instanceof ApiError)) return { form: 'Could not reach the server. Is the backend running?' };

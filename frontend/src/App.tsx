@@ -22,7 +22,7 @@ export default function App() {
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
 
-            {/* Make one resume without an account; saving it needs one. */}
+            {/* Make, download and print a resume without an account; saving it needs one. */}
             <Route path="/try" element={<TryPage />} />
             <Route path="/try/preview" element={<TryPreview />} />
 

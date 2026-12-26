@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { normalize } from '@/hooks/use-resume';
 import AppLayout from '@/layouts/app-layout';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, resumeLimitMessage } from '@/lib/api';
 import { clearGuestResume, readGuestResume } from '@/lib/guest-resume';
 import { IMPORT_ACCEPT, importErrorMessage, importResume } from '@/lib/import/import-resume';
 import { type Resume, type ResumeSummary } from '@/types/resume';
@@ -43,7 +43,7 @@ export default function ResumesIndex() {
         setActionError(
             err instanceof ApiError && err.status === 404
                 ? 'That resume no longer exists. Refresh the page.'
-                : `Could not ${what}. Check your connection and try again.`,
+                : (resumeLimitMessage(err) ?? `Could not ${what}. Check your connection and try again.`),
         );
 
     const duplicate = async (resume: ResumeSummary) => {

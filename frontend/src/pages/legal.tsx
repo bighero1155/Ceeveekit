@@ -77,8 +77,8 @@ export function Privacy() {
 
             <h2>Resumes made without signing in</h2>
             <p>
-                You can write one resume before signing in. It is kept only in your browser, not on our servers, and is gone when you close the tab,
-                unless you sign in and save it. Your browser also remembers how many resumes and downloads you have used without signing in.
+                You can create, download and print a resume without signing in. It is kept only in your browser, not on our servers, and is gone when
+                you close the tab, unless you sign in and save it.
             </p>
 
             <h2>Protection against bots</h2>

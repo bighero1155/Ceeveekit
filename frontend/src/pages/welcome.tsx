@@ -45,7 +45,7 @@ export default function Welcome() {
                 <div className="space-y-4">
                     <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">Build a polished resume in minutes</h1>
                     <p className="text-muted-foreground mx-auto max-w-xl text-base sm:text-lg">
-                        Fill in your details, pick a template and download a clean PDF or Word file. Your first one needs no account.
+                        Fill in your details, pick a template and download or print it for free. No account needed.
                     </p>
                     <Button size="lg" asChild>
                         <Link to={user ? '/resumes' : '/try'}>Get started — it's free</Link>
@@ -69,8 +69,8 @@ export default function Welcome() {
                             About Ceeveekit
                         </h2>
                         <p className="text-muted-foreground">
-                            Ceeveekit is a free online resume builder. Try it right away without an account, or sign in with Google to keep your
-                            resumes saved and come back to them anytime.
+                            Ceeveekit is a free online resume builder. Create, preview, download and print without an account. Sign in with Google
+                            only if you want to save your resumes and come back to them anytime.
                         </p>
                     </div>
                 </aside>

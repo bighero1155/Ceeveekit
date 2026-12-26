@@ -2,7 +2,7 @@ import ResumeDocument from '@/components/resume/resume-document';
 import ScaledPreview from '@/components/resume/scaled-preview';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { type ResumeForm } from '@/hooks/use-resume-form';
-import { api } from '@/lib/api';
+import { api, resumeLimitMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { resumeTypes, type ResumeType } from '@/lib/resume-types';
 import { type Resume } from '@/types/resume';
@@ -40,8 +40,8 @@ export default function NewResumeDialog({
         try {
             const resume = await api.post<Resume>('/resumes', body);
             navigate(`/resumes/${resume.id}/edit`);
-        } catch {
-            setError('Could not create the resume. Please try again.');
+        } catch (err) {
+            setError(resumeLimitMessage(err) ?? 'Could not create the resume. Please try again.');
             setCreating(null);
         }
     };

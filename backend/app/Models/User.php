@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -52,5 +53,27 @@ class User extends Authenticatable
     public function resumes(): HasMany
     {
         return $this->hasMany(Resume::class);
+    }
+
+    /**
+     * Saves a new resume to this account, or answers 409 when it is full.
+     * The account is locked while counting, so requests sent at the same
+     * moment can't go over the limit together.
+     */
+    public function addResume(Resume $resume): Resume
+    {
+        return DB::transaction(function () use ($resume) {
+            static::whereKey($this->id)->lockForUpdate()->first();
+
+            abort_if(
+                $this->resumes()->count() >= Resume::MAX_PER_USER,
+                409,
+                'You can save up to '.Resume::MAX_PER_USER.' resumes. Delete one you no longer need, then try again.',
+            );
+
+            $this->resumes()->save($resume);
+
+            return $resume;
+        });
     }
 }
